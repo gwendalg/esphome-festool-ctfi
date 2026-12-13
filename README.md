@@ -1,8 +1,8 @@
 # ESPHome Festool CT-F I Bluetooth Remote Emulator (ESP32-C5)
 
-Emulate a **Festool CT-F I Bluetooth remote control** (model `#578499`) on an **ESP32-C5** running **ESPHome** to remotely start and stop Festool dust extractors from **Home Assistant** — with no donor remote, no soldering, and no hardware modifications.
+Emulate a **Festool CT-F I Bluetooth remote control** (model [`#578499`](https://www.festool.com/accessory/dust-extraction/additions-to-the-system/modules/578499---ct-f-i) on an [**ESP32-C5**](https://www.amazon.com/dp/B0HC2SRRRV) running [**ESPHome**](https://esphome.io/) to remotely start and stop Festool dust extractors from [**Home Assistant**](https://www.home-assistant.io/) — with no donor remote, no soldering, and no hardware modifications.
 
-Tested with a Festool dust extractor equipped with the **CT-F I/M Bluetooth Receiver Module (`#578968`)**.
+Tested with a Festool dust extractor equipped with the **CT-F I/M Bluetooth Receiver Module** (model [`#578968`](https://www.festool.com/accessory/dust-extraction/additions-to-the-system/modules/578968---bt-ct-26-48-i)).
 
 ## Features
 
@@ -47,7 +47,7 @@ Tested with a Festool dust extractor equipped with the **CT-F I/M Bluetooth Rece
      flash_size: 4MB  # Match your ESP32-C5 board (e.g., 4MB or 8MB)
    ```
    > **Multiple ESP32-C5 boards:** Give each board a unique `name` and `friendly_name` here, and assign each board its own unique **`Remote MAC`** in Home Assistant (see Step 2).
-4. **Flash the ESP32-C5** over USB for the first time (subsequent updates work via OTA).
+4. **Flash the ESP32-C5** over USB for the first time (subsequent updates work via OTA). 
    > **Note:** The first build takes slightly longer because `CONFIG_BT_GATTC_CACHE_NVS_FLASH: "y"` builds Bluedroid with NVS GATT caching enabled.
 5. **Add the device in Home Assistant** (*Settings → Devices & Services → ESPHome*).
 
