@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 1212" width="940" height="1212" role="img" aria-label="1. Pairing Sequence (Auto-Discovery + Just Works Bonding + NVS Cache)">
+<defs>
+  <marker id="arr-pair-ha" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#a371f7" />
+  </marker>
+  <marker id="arr-pair-gap" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#58a6ff" />
+  </marker>
+  <marker id="arr-pair-smp" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#d29922" />
+  </marker>
+  <marker id="arr-pair-gatt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#3fb950" />
+  </marker>
+</defs>
+<rect x="0.75" y="0.75" width="938.5" height="1210.5" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1.5" />
+<text x="20" y="28" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#e6edf3">1. Pairing Sequence (Auto-Discovery + Just Works Bonding + NVS Cache)</text>
+<text x="20" y="47" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e">Prerequisite: Extractor dial on AUTO · Total ≈ 3.5–4.5 s (one-time)</text>
+<circle cx="25" cy="63" r="4.5" fill="#a371f7" />
+<text x="35" y="67" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#8b949e">HA / Local</text>
+<circle cx="117" cy="63" r="4.5" fill="#58a6ff" />
+<text x="127" y="67" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#8b949e">GAP (Adv / Scan / Link)</text>
+<circle cx="279" cy="63" r="4.5" fill="#d29922" />
+<text x="289" y="67" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#8b949e">SMP (Bond / Encrypt)</text>
+<circle cx="435" cy="63" r="4.5" fill="#3fb950" />
+<text x="445" y="67" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#8b949e">GATT / ATT (Data)</text>
+<line x1="650" y1="63" x2="674" y2="63" stroke="#8b949e" stroke-width="1.8" />
+<text x="680" y="67" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#8b949e">Request / Broadcast</text>
+<line x1="802" y1="63" x2="826" y2="63" stroke="#8b949e" stroke-width="1.8" stroke-dasharray="4 3" />
+<text x="832" y="67" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#8b949e">Response</text>
+<line x1="1" y1="82" x2="939" y2="82" stroke="#262c36" stroke-width="1" />
+<rect x="12" y="186" width="916" height="90" rx="8" fill="#21262d" fill-opacity="0.7" stroke="#262c36" stroke-width="1" />
+<text x="24" y="203" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#8b949e">Phase 0 · Physical Trigger on Extractor (Starts Periodic 0xFE39 Beacons)</text>
+<rect x="12" y="284" width="916" height="306" rx="8" fill="#21262d" fill-opacity="0.7" stroke="#262c36" stroke-width="1" />
+<text x="24" y="301" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#8b949e">Phase 1 · GAP Auto-Discovery — ESP32-C5 (GAP Observer) catches next 0xFE39 / 0x044F beacon</text>
+<rect x="12" y="598" width="916" height="144" rx="8" fill="#21262d" fill-opacity="0.7" stroke="#262c36" stroke-width="1" />
+<text x="24" y="615" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#8b949e">Phase 2 · GAP Connection — ESP32-C5 (GAP Peripheral) advertises → CT-FM I (GAP Central) connects</text>
+<rect x="12" y="750" width="916" height="144" rx="8" fill="#21262d" fill-opacity="0.7" stroke="#262c36" stroke-width="1" />
+<text x="24" y="767" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#8b949e">Phase 3 · SMP Security — LE Secure Connections &quot;Just Works&quot; Bonding (Saves LTK)</text>
+<rect x="12" y="902" width="916" height="252" rx="8" fill="#21262d" fill-opacity="0.7" stroke="#262c36" stroke-width="1" />
+<text x="24" y="919" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#8b949e">Phase 4 · GATT Layer — ESP32-C5 (GATT Client) discovers &amp; writes 0x03 → CT-FM I (GATT Server)</text>
+<line x1="165" y1="164" x2="165" y2="1166" stroke="#30363d" stroke-width="1.5" stroke-dasharray="5 5" />
+<line x1="470" y1="164" x2="470" y2="1166" stroke="#30363d" stroke-width="1.5" stroke-dasharray="5 5" />
+<line x1="775" y1="164" x2="775" y2="1166" stroke="#30363d" stroke-width="1.5" stroke-dasharray="5 5" />
+<rect x="47" y="96" width="236" height="68" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.5" />
+<text x="165" y="117" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#e6edf3">Home Assistant</text>
+<text x="165" y="135" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#8b949e">User / Automation</text>
+<text x="165" y="152" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#8b949e">ESPHome Native API</text>
+<rect x="352" y="96" width="236" height="68" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.5" />
+<text x="470" y="117" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#e6edf3">ESP32-C5 (CT-F I)</text>
+<text x="470" y="135" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#58a6ff">GAP: Peripheral (Advertises)</text>
+<text x="470" y="152" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#3fb950">GATT: Client (Writes 0x03)</text>
+<rect x="657" y="96" width="236" height="68" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.5" />
+<text x="775" y="117" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#e6edf3">CT-FM I Extractor</text>
+<text x="775" y="135" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#58a6ff">GAP: Central (Connects)</text>
+<text x="775" y="152" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#3fb950">GATT: Server (Hosts 0xFE3A)</text>
+<rect x="79" y="1166" width="172" height="28" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1" />
+<text x="165" y="1184" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#8b949e">Home Assistant</text>
+<rect x="384" y="1166" width="172" height="28" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1" />
+<text x="470" y="1184" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#8b949e">ESP32-C5 (CT-F I)</text>
+<rect x="689" y="1166" width="172" height="28" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1" />
+<text x="775" y="1184" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#8b949e">CT-FM I Extractor</text>
+<text x="26" y="250.08" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e">t &lt; 0 s</text>
+<rect x="492" y="225.08" width="390" height="42" rx="7" fill="#161b22" stroke="#a371f7" stroke-width="1.8" />
+<text x="687" y="242.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#e6edf3">User holds CT-FM I button (~3 s)</text>
+<text x="687" y="259.08000000000004" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e">Starts fast-flash (60 s) · emits ADV_IND every ~200–300 ms</text>
+<circle cx="910" cy="246.08" r="10.5" fill="#161b22" stroke="#a371f7" stroke-width="1.4" />
+<text x="910" y="250.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#e6edf3">1</text>
+<text x="26" y="348.08" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e">0.00 s</text>
+<circle cx="165" cy="344.08" r="3.5" fill="#a371f7" />
+<line x1="171" y1="344.08" x2="462" y2="344.08" stroke="#a371f7" stroke-width="2.2" marker-end="url(#arr-pair-ha)" />
+<text x="317.5" y="336.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#e6edf3">Press &quot;Pair with Extractor (FE3A)&quot;</text>
+<text x="317.5" y="360.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e">ESPHome starts on-demand active BLE scan (≤ 4 s)</text>
+<circle cx="910" cy="344.08" r="10.5" fill="#161b22" stroke="#a371f7" stroke-width="1.4" />
+<text x="910" y="348.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#e6edf3">2</text>
+<text x="26" y="402.08" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e">0.20 s</text>
+<circle cx="775" cy="398.08" r="3.5" fill="#58a6ff" />
+<line x1="769" y1="398.08" x2="478" y2="398.08" stroke="#58a6ff" stroke-width="2.2" marker-end="url(#arr-pair-gap)" />
+<text x="622.5" y="390.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#e6edf3">ADV_IND (UUID 0xFE39) — next beacon</text>
+<text x="622.5" y="414.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e">Already broadcasting from Phase 0 · 10 bytes</text>
+<circle cx="910" cy="398.08" r="10.5" fill="#161b22" stroke="#58a6ff" stroke-width="1.4" />
+<text x="910" y="402.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#e6edf3">3</text>
+<text x="26" y="456.08" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e">0.20 s</text>
+<circle cx="470" cy="452.08" r="3.5" fill="#58a6ff" />
+<line x1="476" y1="452.08" x2="767" y2="452.08" stroke="#58a6ff" stroke-width="2.2" marker-end="url(#arr-pair-gap)" />
+<text x="622.5" y="444.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#e6edf3">SCAN_REQ</text>
+<text x="622.5" y="468.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e">Active scan requests Scan Response</text>
+<circle cx="910" cy="452.08" r="10.5" fill="#161b22" stroke="#58a6ff" stroke-width="1.4" />
+<text x="910" y="456.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#e6edf3">4</text>
+<text x="26" y="510.08" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e">0.21 s</text>
+<circle cx="775" cy="506.08" r="3.5" fill="#58a6ff" />
+<line x1="769" y1="506.08" x2="478" y2="506.08" stroke="#58a6ff" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arr-pair-gap)" />
+<text x="622.5" y="498.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#e6edf3">SCAN_RSP (Mfg 0x044F + &quot;CT-FM I&quot;)</text>
+<text x="622.5" y="522.0799999999999" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e">Contains model ID + serial number</text>
+<circle cx="910" cy="506.08" r="10.5" fill="#161b22" stroke="#58a6ff" stroke-width="1.4" />
+<text x="910" y="510.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#e6edf3">5</text>
+<text x="26" y="564.08" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e">0.45 s</text>
+<circle cx="470" cy="560.08" r="3.5" fill="#a371f7" />
+<line x1="464" y1="560.08" x2="173" y2="560.08" stroke="#a371f7" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arr-pair-ha)" />
+<text x="317.5" y="552.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#e6edf3">Save &amp; Publish Extractor MAC</text>
+<text x="317.5" y="576.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e">Persisted to NVS flash · 200 ms settle</text>
+<circle cx="910" cy="560.08" r="10.5" fill="#161b22" stroke="#a371f7" stroke-width="1.4" />
+<text x="910" y="564.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#e6edf3">6</text>
+<text x="26" y="662.08" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e">0.50 s</text>
+<circle cx="470" cy="658.08" r="3.5" fill="#58a6ff" />
+<line x1="476" y1="658.08" x2="767" y2="658.08" stroke="#58a6ff" stroke-width="2.2" marker-end="url(#arr-pair-gap)" />
+<text x="622.5" y="650.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#e6edf3">ADV_IND (Service Data 0xFE3A)</text>
+<text x="622.5" y="674.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e">02 01 04 05 16 3A FE 03 00 from Remote MAC</text>
+<circle cx="910" cy="658.08" r="10.5" fill="#161b22" stroke="#58a6ff" stroke-width="1.4" />
+<text x="910" y="662.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#e6edf3">7</text>
+<text x="26" y="716.08" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e">0.75 s</text>
+<circle cx="775" cy="712.08" r="3.5" fill="#58a6ff" />
+<line x1="769" y1="712.08" x2="478" y2="712.08" stroke="#58a6ff" stroke-width="2.2" marker-end="url(#arr-pair-gap)" />
+<text x="622.5" y="704.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#e6edf3">CONNECT_IND (BLE Link Up)</text>
+<text x="622.5" y="728.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e">Extractor initiates connection · LED solid blue</text>
+<circle cx="910" cy="712.08" r="10.5" fill="#161b22" stroke="#58a6ff" stroke-width="1.4" />
+<text x="910" y="716.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#e6edf3">8</text>
+<text x="26" y="814.08" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e">0.76 s</text>
+<circle cx="470" cy="810.08" r="3.5" fill="#d29922" />
+<line x1="476" y1="810.08" x2="767" y2="810.08" stroke="#d29922" stroke-width="2.2" marker-end="url(#arr-pair-smp)" />
+<text x="622.5" y="802.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#e6edf3">SMP Security Request (SC + Bond)</text>
+<text x="622.5" y="826.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e">io_capability: none → Just Works (no PIN)</text>
+<circle cx="910" cy="810.08" r="10.5" fill="#161b22" stroke="#d29922" stroke-width="1.4" />
+<text x="910" y="814.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#e6edf3">9</text>
+<text x="26" y="868.08" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e">1.55 s</text>
+<circle cx="775" cy="864.08" r="3.5" fill="#d29922" />
+<line x1="769" y1="864.08" x2="478" y2="864.08" stroke="#d29922" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arr-pair-smp)" />
+<text x="622.5" y="856.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#e6edf3">ECDH Key Exchange + LTK Bonded</text>
+<text x="622.5" y="880.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e">Link encrypted · LTK saved on both sides</text>
+<circle cx="910" cy="864.08" r="10.5" fill="#161b22" stroke="#d29922" stroke-width="1.4" />
+<text x="910" y="868.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#e6edf3">10</text>
+<text x="26" y="966.08" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e">1.56 s</text>
+<circle cx="470" cy="962.08" r="3.5" fill="#3fb950" />
+<line x1="476" y1="962.08" x2="767" y2="962.08" stroke="#3fb950" stroke-width="2.2" marker-end="url(#arr-pair-gatt)" />
+<text x="622.5" y="954.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#e6edf3">GATT Client Open + Service Discovery</text>
+<text x="622.5" y="978.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e">Queries extractor GATT Server (0xFE3A / 5f270001)</text>
+<circle cx="910" cy="962.08" r="10.5" fill="#161b22" stroke="#3fb950" stroke-width="1.4" />
+<text x="910" y="966.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#e6edf3">11</text>
+<text x="26" y="1020.08" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e">3.50 s</text>
+<circle cx="775" cy="1016.08" r="3.5" fill="#3fb950" />
+<line x1="769" y1="1016.08" x2="478" y2="1016.08" stroke="#3fb950" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arr-pair-gatt)" />
+<text x="622.5" y="1008.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#e6edf3">GATT Table Returned → Cached in NVS</text>
+<text x="622.5" y="1032.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e">Char 5f270001 mapped to handle 0x001C</text>
+<circle cx="910" cy="1016.08" r="10.5" fill="#161b22" stroke="#3fb950" stroke-width="1.4" />
+<text x="910" y="1020.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#e6edf3">12</text>
+<text x="26" y="1074.08" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e">3.55 s</text>
+<circle cx="470" cy="1070.08" r="3.5" fill="#3fb950" />
+<line x1="476" y1="1070.08" x2="767" y2="1070.08" stroke="#3fb950" stroke-width="2.2" marker-end="url(#arr-pair-gatt)" />
+<text x="622.5" y="1062.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#e6edf3">ATT Write Req: 0x03 → 5f270001</text>
+<text x="622.5" y="1086.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e">Write With Response (after 50 ms guard) · motor ON</text>
+<circle cx="910" cy="1070.08" r="10.5" fill="#161b22" stroke="#3fb950" stroke-width="1.4" />
+<text x="910" y="1074.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#e6edf3">13</text>
+<text x="26" y="1128.08" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e">3.80 s</text>
+<circle cx="470" cy="1124.08" r="3.5" fill="#58a6ff" />
+<line x1="476" y1="1124.08" x2="767" y2="1124.08" stroke="#58a6ff" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arr-pair-gap)" />
+<text x="622.5" y="1116.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#e6edf3">LL_TERMINATE_IND (Clean Disconnect)</text>
+<text x="622.5" y="1140.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e">200 ms after write · LED turns off (bonded)</text>
+<circle cx="910" cy="1124.08" r="10.5" fill="#161b22" stroke="#58a6ff" stroke-width="1.4" />
+<text x="910" y="1128.08" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#e6edf3">14</text>
+</svg>
