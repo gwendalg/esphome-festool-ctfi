@@ -41,6 +41,7 @@ Tested with a Festool dust extractor equipped with the **CT-F I/M Bluetooth Rece
 | [`festool-ctfi-single.yaml`](festool-ctfi-single.yaml) | Controls **1** Festool dust extractor from an ESP32-C5. |
 | [`festool-ctfi-dual.yaml`](festool-ctfi-dual.yaml) | Controls **2** (expandable to 3+) Festool dust extractors from a single ESP32-C5 using a queued BLE worker. |
 | [`secrets.yaml.example`](secrets.yaml.example) | Template for Wi-Fi and OTA credentials (`secrets.yaml`). |
+| [`docs/reverse-engineering.md`](docs/reverse-engineering.md) | Full write-up of the BLE reverse-engineering journey, captures, dead ends, and reproducible steps. |
 
 ---
 
@@ -201,6 +202,8 @@ The Festool `CT-F I` ↔ `CT-F I/M` BLE control protocol separates **GAP** (conn
 - **Auto-Discovery Manufacturer Data:** Company ID `0x044F` (`flags [1B] + model ID [4B LE] + serial number [4B LE]`).
 - **Pairing Advertisement (`ADV_TYPE_IND`):** `02 01 04 05 16 3A FE 03 00` (`Flags = 0x04`, 16-bit Service Data UUID `0xFE3A`, payload `03 00`).
 - **Control Service / Characteristic (on Extractor GATT Server):** Service `0000fe3a-0000-1000-8000-00805f9b34fb`, Characteristic `5f270001-7f6b-452b-bccf-c3f18104389c`, command value `0x03` (Write With Response).
+
+For the full story of how this protocol was decoded (including proximity sniffing, fake-extractor capture, Bluedroid NVS caching pitfalls, and a reproducible playbook), see [`docs/reverse-engineering.md`](docs/reverse-engineering.md).
 
 ---
 
