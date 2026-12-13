@@ -109,25 +109,77 @@ In [`festool-ctfi-dual.yaml`](festool-ctfi-dual.yaml):
 
 ## Protocol Technical Notes
 
-The Festool `CT-F I` ↔ `CT-F I/M` BLE control protocol uses **reversed GAP/GATT roles** so the coin-cell remote can stay in deep sleep until pressed:
+The Festool `CT-F I` ↔ `CT-F I/M` BLE control protocol separates **GAP** (connection setup) from **GATT** (data commands) in reverse of typical BLE sensors, so a coin-cell remote can stay in deep sleep until pressed:
 
-1. **Auto-Discovery Advertisement (Extractor in Fast-Flash Mode):**
-   - While fast-flashing, the extractor advertises 16-bit Service UUID `0xFE39` from a Nordic nRF52 Static Random Address (hardware-generated, independent of the device serial number).
-   - Active scanning retrieves its Scan Response containing Festool Manufacturer Data (Company ID **`0x044F`**): `flags (1 byte) + device/model ID (4 bytes LE) + serial number (4 bytes LE)` along with its short name (e.g., `CT-FM I`).
-2. **Pairing Advertisement (Undirected `ADV_TYPE_IND`):**
-   - The remote broadcasts from a BLE Static Random Address (`BLE_ADDR_TYPE_RANDOM`) with 9 bytes of raw ADV data:
-     ```text
-     02 01 04 05 16 3A FE 03 00
-     ```
-     (`Flags = 0x04`, 16-bit Service Data UUID `0xFE3A`, payload `03 00`).
-3. **Normal `MAN` Trigger (Directed `ADV_TYPE_DIRECT_IND_LOW`):**
-   - Once bonded, the remote sends **Directed Advertising** (0-byte payload) addressed directly to the extractor's Static Random MAC (`peer_addr_type = BLE_ADDR_TYPE_RANDOM`). The extractor connects automatically in standby (`AUTO`) mode.
-4. **Security (LE Secure Connections — Just Works):**
-   - Immediately upon connection, the peripheral (remote) sends an SMP Security Request (`esp_ble_set_encryption(..., ESP_BLE_SEC_ENCRYPT_NO_MITM)`), completing Just Works bonding (first time) or link re-encryption (subsequent toggles).
-5. **Reversed GATT Client Write:**
-   - On the encrypted incoming link, the remote attaches a GATT Client (`esp_ble_gattc_open`) to the extractor's GATT Server, locates Service **`0xFE3A`** (`0000fe3a-0000-1000-8000-00805f9b34fb`), and writes a single byte **`0x03`** (Write With Response) to Characteristic **`5f270001-7f6b-452b-bccf-c3f18104389c`**.
-6. **Clean Disconnect:**
-   - The remote disconnects ~100–200 ms after the write completes, returning the extractor's blue LED to off.
+| BLE Layer | ESP32-C5 (Emulated `CT-F I`) | `CT-FM I` Extractor |
+| :--- | :--- | :--- |
+| **GAP** *(who connects)* | **Peripheral** — advertises and accepts `CONNECT_IND` *(via `esp32_ble_server`)*; briefly acts as **Observer** (active scanner) during pairing auto-discovery | **Central** — continuously scans and initiates `CONNECT_IND` |
+| **GATT** *(who writes data)* | **Client** — writes `0x03` to `5f270001` *(via `ble_client`; passive GATT server for `0x180A`/`0xFE39` is unused during toggles)* | **Server** — hosts Service `0xFE3A` / Char `5f270001` and toggles the motor |
+
+### 1. Pairing Sequence (~3.5–4.5 s, one-time)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant HA as Home Assistant
+    participant C5 as ESP32-C5 (CT-F I)
+    participant EXT as CT-FM I Extractor
+
+    Note over EXT: t < 0s · User holds pairing button (~3 s) on AUTO → fast-flash (60 s), periodic ADV_IND every ~200–300 ms
+
+    Note over HA,EXT: Phase 1 · GAP Auto-Discovery — ESP32-C5 (GAP Observer) catches next beacon
+    HA->>C5: 0.00s · Press "Pair with Extractor (FE3A)" (starts active scan ≤ 4 s)
+    EXT->>C5: 0.20s · ADV_IND (UUID 0xFE39, Static Random MAC)
+    C5->>EXT: 0.20s · SCAN_REQ (active scan)
+    EXT-->>C5: 0.21s · SCAN_RSP (Mfg 0x044F: flags + model + serial, "CT-FM I")
+    C5-->>HA: 0.45s · Save & publish Extractor MAC (NVS flash)
+
+    Note over C5,EXT: Phase 2 · GAP Connection — ESP32-C5 (GAP Peripheral) advertises → CT-FM I (GAP Central) connects
+    C5->>EXT: 0.50s · ADV_IND (02 01 04 05 16 3A FE 03 00 from Remote MAC)
+    EXT->>C5: 0.75s · CONNECT_IND (BLE link up, extractor LED solid blue)
+
+    Note over C5,EXT: Phase 3 · SMP Security — LE Secure Connections "Just Works" Bonding
+    C5->>EXT: 0.76s · SMP Security Request (SC + Bond, io_capability: none)
+    EXT-->>C5: 1.55s · ECDH Key Exchange complete + LTK saved on both devices
+
+    Note over C5,EXT: Phase 4 · GATT Layer — ESP32-C5 (GATT Client) discovers & writes 0x03 → CT-FM I (GATT Server)
+    C5->>EXT: 1.56s · GATT Client Open + Service Discovery (0xFE3A / 5f270001)
+    EXT-->>C5: 3.50s · GATT Table returned → cached in NVS flash (handle 0x001C)
+    C5->>EXT: 3.55s · ATT Write Req: 0x03 → 5f270001 (after 50 ms guard delay)
+    EXT-->>C5: 3.58s · ATT Write Resp: OK (extractor toggles ON)
+    C5-->>EXT: 3.80s · LL_TERMINATE_IND (clean disconnect after 200 ms, LED off)
+```
+
+### 2. Normal Button Press — `MAN` Toggle (~0.5 s action / ~0.7 s total)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant HA as Home Assistant
+    participant C5 as ESP32-C5 (CT-F I)
+    participant EXT as CT-FM I Extractor
+
+    Note over EXT: Standby (dial on AUTO, blue LED off, already bonded)
+
+    Note over HA,EXT: Phase 1 · GAP Layer — ESP32-C5 (GAP Peripheral) advertises → CT-FM I (GAP Central) connects
+    HA->>C5: 0.00s · Press "Toggle Vacuum (MAN)" (no BLE scan)
+    C5->>EXT: 0.05s · ADV_DIRECT_IND (0-byte directed ADV to Extractor MAC)
+    EXT->>C5: 0.25s · CONNECT_IND (extractor wakes from standby, brief solid blue LED)
+
+    Note over C5,EXT: Phase 2 · SMP Security — Fast Re-Encryption (Stored LTK, no ECDH)
+    C5->>EXT: 0.26s · SMP Security Request (ESP_BLE_SEC_ENCRYPT_NO_MITM)
+    EXT-->>C5: 0.46s · LL_START_ENC (link re-encrypted via bonded LTK)
+
+    Note over C5,EXT: Phase 3 · GATT Layer — ESP32-C5 (GATT Client) writes 0x03 → CT-FM I (GATT Server)
+    C5->>EXT: 0.51s · ATT Write Req: 0x03 → 5f270001 (NVS cache hit, 0 ms discovery)
+    EXT-->>C5: 0.54s · ATT Write Resp: OK (extractor toggles ON / OFF)
+    C5-->>EXT: 0.74s · LL_TERMINATE_IND (clean disconnect after 200 ms, LED off)
+```
+
+**Key BLE Identifiers:**
+- **Auto-Discovery Manufacturer Data:** Company ID `0x044F` (`flags [1B] + model ID [4B LE] + serial number [4B LE]`).
+- **Pairing Advertisement (`ADV_TYPE_IND`):** `02 01 04 05 16 3A FE 03 00` (`Flags = 0x04`, 16-bit Service Data UUID `0xFE3A`, payload `03 00`).
+- **Control Service / Characteristic (on Extractor GATT Server):** Service `0000fe3a-0000-1000-8000-00805f9b34fb`, Characteristic `5f270001-7f6b-452b-bccf-c3f18104389c`, command value `0x03` (Write With Response).
 
 ---
 
