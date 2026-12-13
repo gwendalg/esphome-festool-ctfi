@@ -144,6 +144,28 @@ The Festool `CT-F I` ↔ `CT-F I/M` BLE control protocol uses **reversed GAP/GAT
 
 ---
 
+## 3D-Printable Enclosure (`ESP32-C5-Case`)
+
+A custom, two-piece threaded cylindrical enclosure (`29.0 mm` OD × `36.0 mm` tall) designed for the **`ESP32-C5_MINI_V1.0`** board (`18.0 × 28.0 × 1.6 mm` PCB) with a centered bottom USB-C cutout (`12.5 × 7.0 mm`).
+
+### Enclosure Files
+
+| File | Description |
+| :--- | :--- |
+| [`case/Bottom_Cap.3mf`](case/Bottom_Cap.3mf) | Threaded base with centered USB-C cutout and integrated drop-in vertical C-channel PCB guide rails. |
+| [`case/Main_Body.3mf`](case/Main_Body.3mf) | Threaded cylindrical upper shell with solid top roof. |
+| [`case/ESP32-C5-Case.3mf`](case/ESP32-C5-Case.3mf) | Combined multi-part `.3mf` plate containing both `Bottom_Cap` and `Main_Body`. |
+| [`case/ESP32-C5-Case.f3d`](case/ESP32-C5-Case.f3d) | Parametric Fusion 360 source file. |
+
+### Design & Printing Recommendations
+
+- **Threaded Assembly:** Modeled `M25×2` thread (`0.15 mm` FDM flank clearance per side / `0.30 mm` total) connecting `Main_Body` onto `Bottom_Cap`, with drop-in vertical C-channel PCB rails built into `Bottom_Cap`.
+- **Support-Free & Layer Height:** 100% support-free; **`0.16 mm` layer height** recommended for clean `M25×2` threads.
+- **Orientation:** Print **`Bottom_Cap`** flat on its base and **`Main_Body`** upside-down on its solid top roof.
+- **Material (RF Transparency):** Use standard non-metallic **PETG** (or **PLA**) — avoid carbon-fiber or metallic-filled filaments so 2.4 GHz / 5 GHz Wi-Fi and BLE pass through cleanly.
+
+---
+
 ## Disclaimer
 
 This is an independent, community-developed open-source project and is not affiliated with, endorsed by, or sponsored by Festool GmbH. Festool and CLEANTEC are trademarks of Festool GmbH. Use at your own risk, and always ensure your dust extractor and connected tools are operated safely.
