@@ -43,15 +43,52 @@ logger:
     esp32_ble_client: WARN
     esp32_ble_server: WARN
 
+globals:
+  - id: discovering
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+  - id: discovered_mac
+    type: std::string
+    restore_value: no
+    initial_value: '""'
+
 esp32_ble:
   name: "CT-F I"
   io_capability: none
   auth_req_mode: sc_bond
   max_connections: 2
 
+# Stays idle during normal operation; runs a brief active scan only when Pair is pressed
 esp32_ble_tracker:
+  id: ble_tracker
   scan_parameters:
     continuous: false
+    active: true
+    interval: 100ms
+    window: 80ms
+    duration: 5s
+  on_ble_advertise:
+    then:
+      - lambda: |-
+          if (!id(discovering)) return;
+          for (const auto &md : x.get_manufacturer_datas()) {
+            if (md.uuid == esphome::esp32_ble_tracker::ESPBTUUID::from_uint16(0x044F) &&
+                md.data.size() >= 9) {
+              std::string name(x.get_name().c_str());
+              // Ignore remotes ("CT-F I") and battery packs ("BP ...")
+              if (name == "CT-F I" || name.rfind("BP ", 0) == 0) continue;
+              uint32_t serial = (uint32_t)md.data[5] |
+                                ((uint32_t)md.data[6] << 8) |
+                                ((uint32_t)md.data[7] << 16) |
+                                ((uint32_t)md.data[8] << 24);
+              id(discovered_mac) = x.address_str();
+              id(discovering) = false;
+              ESP_LOGI("festool", "Auto-discovered '%s' (S/N %u) at %s (RSSI %d)",
+                       name.c_str(), serial, id(discovered_mac).c_str(), x.get_rssi());
+              return;
+            }
+          }
 
 # Runtime-configurable via Home Assistant (saved in flash across reboots)
 text:
@@ -103,7 +140,7 @@ text:
     on_value:
       - script.execute: apply_ble_config
 
-# GATT Client profile — MAC is overridden at boot & on Home Assistant edit via set_address()
+# GATT Client profile — MAC is set automatically during Pair or manually via Home Assistant
 ble_client:
   - mac_address: "00:00:00:00:00:00"
     id: ctfm_client
@@ -192,7 +229,7 @@ script:
             id(ctfm_client)->set_remote_addr_type(BLE_ADDR_TYPE_RANDOM);
             ESP_LOGI("festool", "Target extractor MAC set to %s", id(ctfm_client)->address_str());
           } else if (mac == "00:00:00:00:00:00") {
-            ESP_LOGI("festool", "Set Extractor MAC in Home Assistant Configuration before pairing");
+            ESP_LOGI("festool", "No extractor paired yet — hold extractor button 3s and press Pair (FE3A)");
           } else {
             ESP_LOGW("festool", "Invalid Extractor MAC '%s' — expected XX:XX:XX:XX:XX:XX", mac.c_str());
           }
@@ -200,21 +237,53 @@ script:
             id(remote_serial_char)->set_value(id(remote_serial_text).state);
           }
 
-  # 1. Undirected 0xFE3A advertisement for initial pairing (while CT-FM I is fast-flashing)
+  # 1. Auto-discover fast-flashing extractor (0x044F) + broadcast undirected 0xFE3A to pair
   - id: send_pair_adv
     mode: restart
     then:
+      - lambda: |-
+          esp32_ble::global_ble->advertising_stop();
+          esp_ble_gap_stop_advertising();
+          id(discovered_mac).clear();
+          id(discovering) = true;
+          ESP_LOGI("festool", "Scanning for fast-flashing Festool extractor...");
+      - esp32_ble_tracker.start_scan:
+      - wait_until:
+          condition:
+            lambda: "return !id(discovering);"
+          timeout: 4s
+      - esp32_ble_tracker.stop_scan:
+      - lambda: |-
+          id(discovering) = false;
+      - delay: 200ms
+      - lambda: |-
+          if (!id(discovered_mac).empty()) {
+            unsigned int b[6] = {};
+            if (sscanf(id(discovered_mac).c_str(), "%x:%x:%x:%x:%x:%x",
+                       &b[0], &b[1], &b[2], &b[3], &b[4], &b[5]) == 6) {
+              uint64_t addr = ((uint64_t)(b[0] & 0xFF) << 40) |
+                              ((uint64_t)(b[1] & 0xFF) << 32) |
+                              ((uint64_t)(b[2] & 0xFF) << 24) |
+                              ((uint64_t)(b[3] & 0xFF) << 16) |
+                              ((uint64_t)(b[4] & 0xFF) << 8)  |
+                              ((uint64_t)(b[5] & 0xFF));
+              id(ctfm_client)->set_address(addr);
+              id(ctfm_client)->set_remote_addr_type(BLE_ADDR_TYPE_RANDOM);
+            }
+            auto call = id(extractor_mac_text).make_call();
+            call.set_value(id(discovered_mac));
+            call.perform();
+          } else if (id(ctfm_client)->get_address() != 0) {
+            ESP_LOGI("festool", "Scan saw no extractor — using configured MAC %s",
+                     id(ctfm_client)->address_str());
+          }
       - if:
           condition:
             lambda: "return id(ctfm_client)->get_address() == 0;"
           then:
             - lambda: |-
-                ESP_LOGW("festool", "Set Extractor MAC in Home Assistant first!");
+                ESP_LOGW("festool", "No fast-flashing Festool extractor found (hold extractor button 3s until rapid blue flash)");
           else:
-            - lambda: |-
-                esp32_ble::global_ble->advertising_stop();
-                esp_ble_gap_stop_advertising();
-            - delay: 50ms
             - lambda: |-
                 esp_bd_addr_t rand_mac = {};
                 unsigned int b[6] = {};
@@ -244,7 +313,7 @@ script:
             - lambda: |-
                 esp_ble_gap_stop_advertising();
 
-  # 2. Directed ADV_DIRECT_IND aimed at CT-FM I for normal MAN ON/OFF toggle
+  # 2. Directed ADV_DIRECT_IND aimed at CT-FM I for normal MAN ON/OFF toggle (no scan needed)
   - id: send_man_toggle
     mode: restart
     then:
@@ -253,7 +322,7 @@ script:
             lambda: "return id(ctfm_client)->get_address() == 0;"
           then:
             - lambda: |-
-                ESP_LOGW("festool", "Set Extractor MAC in Home Assistant first!");
+                ESP_LOGW("festool", "No extractor paired yet — hold extractor button 3s and press Pair (FE3A)");
           else:
             - lambda: |-
                 esp32_ble::global_ble->advertising_stop();
