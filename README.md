@@ -11,9 +11,10 @@ Tested with a Festool dust extractor equipped with the **CT-F I/M Bluetooth Rece
 | [Features](#features) | Key capabilities of the ESP32-C5 BLE emulator |
 | [Repository Contents](#repository-contents) | Single- and dual-extractor YAML configs and templates |
 | [Requirements](#requirements) | Hardware and software prerequisites |
-| [1. Prepare & Flash the ESP32-C5](#1-prepare--flash-the-esp32-c5) | Initial build, secrets setup, and USB/OTA flashing |
-| [2. Pair with Your Dust Extractor](#2-pair-with-your-dust-extractor-one-click-auto-discovery) | One-click BLE auto-discovery pairing and multi-extractor setup |
-| [3. Daily Use & Automations](#3-daily-use--automations) | Toggling extractors from Home Assistant and expanding to 3+ units |
+| [Setup](#setup) | Complete setup and usage walkthrough |
+| &nbsp;&nbsp;↳ [1. Prepare & Flash the ESP32-C5](#1-prepare--flash-the-esp32-c5) | Initial build, secrets setup, and USB/OTA flashing |
+| &nbsp;&nbsp;↳ [2. Pair with Your Dust Extractor](#2-pair-with-your-dust-extractor-one-click-auto-discovery) | One-click BLE auto-discovery pairing and multi-extractor setup |
+| &nbsp;&nbsp;↳ [3. Daily Use & Automations](#3-daily-use--automations) | Toggling extractors from Home Assistant and expanding to 3+ units |
 | [Detecting ON/OFF State (Power Monitoring)](#detecting-onoff-state-power-monitoring) | BLE stateless-toggle limitation and true ON/OFF control via smart plug |
 | [Protocol Technical Notes](#protocol-technical-notes) | GAP vs. GATT role split, timing diagrams, and BLE identifiers |
 | [Troubleshooting](#troubleshooting) | Common pairing and connection issues |
@@ -51,7 +52,9 @@ Tested with a Festool dust extractor equipped with the **CT-F I/M Bluetooth Rece
 
 ---
 
-## 1. Prepare & Flash the ESP32-C5
+## Setup
+
+### 1. Prepare & Flash the ESP32-C5
 
 1. **Choose a YAML file:**
    - Use [`festool-ctfi-single.yaml`](festool-ctfi-single.yaml) for one dust extractor.
@@ -69,9 +72,7 @@ Tested with a Festool dust extractor equipped with the **CT-F I/M Bluetooth Rece
    > **Note:** The first build takes slightly longer because `CONFIG_BT_GATTC_CACHE_NVS_FLASH: "y"` builds Bluedroid with NVS GATT caching enabled.
 5. **Add the device in Home Assistant** (*Settings → Devices & Services → ESPHome*).
 
----
-
-## 2. Pair with Your Dust Extractor (One-Click Auto-Discovery)
+### 2. Pair with Your Dust Extractor (One-Click Auto-Discovery)
 
 No phone app or manual MAC lookup is needed:
 
@@ -85,17 +86,17 @@ No phone app or manual MAC lookup is needed:
    - Immediately broadcasts the `0xFE3A` pairing packet and bonds with the extractor.
 5. The extractor's blue LED will briefly go **solid blue** (~2–3 seconds on the very first connection while the GATT table is discovered and cached in NVS flash), then turn **off** — and the extractor will toggle on!
 
-### Pairing a Second Extractor (Dual / Multi-Extractor Config)
+#### Pairing a Second Extractor (Dual / Multi-Extractor Config)
 - Only put **one** extractor into fast-flash mode at a time (both discovery and pairing target the currently fast-flashing extractor).
 - Put Extractor 2 into **fast-flash** mode and press **`Extractor 2 Pair (FE3A)`** — **`Extractor 2 MAC`** will be auto-filled and saved automatically.
 - Both extractors share the same `Remote MAC` on the ESP32-C5; Bluedroid stores separate bond keys and NVS GATT caches per extractor MAC.
 
-### Using Alongside a Physical `CT-F I` Button
+#### Using Alongside a Physical `CT-F I` Button
 - Festool extractors store up to **5 remotes** simultaneously.
 - As long as your ESP32-C5's **`Remote MAC`** does not match your physical `CT-F I` remote's MAC, both work side-by-side independently.
 - If you ever need to factory-reset a physical `CT-F I` remote, hold its **Bluetooth + MAN** buttons together for **10 seconds** until it flashes purple, then re-pair it with the extractor.
 
-### Optional Configuration Entities (Home Assistant)
+#### Optional Configuration Entities (Home Assistant)
 
 Under **Configuration** on the ESP32-C5 device page in Home Assistant:
 
@@ -107,9 +108,7 @@ Under **Configuration** on the ESP32-C5 device page in Home Assistant:
 
 All values are saved automatically in the ESP32-C5's flash and persist across reboots.
 
----
-
-## 3. Daily Use & Automations
+### 3. Daily Use & Automations
 
 - Keep the dust extractor dial set to **AUTO**.
 - Press **`Toggle Vacuum (MAN)`** *(or **`Extractor 1 Toggle (MAN)`** / **`Extractor 2 Toggle (MAN)`**)* in Home Assistant — or trigger the `button.press` action from any Home Assistant automation (e.g., smart plugs / current-sensing outlets on miter saws, table saws, routers, or voice assistants).
@@ -117,7 +116,7 @@ All values are saved automatically in the ESP32-C5's flash and persist across re
 - Because the protocol sends a stateless `MAN` toggle (identical to pressing the physical button on the hose), pressing once turns the extractor **ON** and pressing again turns it **OFF**.
 - In [`festool-ctfi-dual.yaml`](festool-ctfi-dual.yaml), the toggle script runs in `mode: queued`, so automations that trigger both extractors simultaneously execute cleanly back-to-back (~0.5 s each).
 
-### Adding a 3rd (or 4th, 5th…) Extractor
+#### Adding a 3rd (or 4th, 5th…) Extractor
 In [`festool-ctfi-dual.yaml`](festool-ctfi-dual.yaml):
 1. Duplicate one `text:` entity (`Extractor 3 MAC` with `id: extractor_3_mac`).
 2. Add an `else if (slot == 3)` branch in `run_extractor_action` to auto-fill `id(extractor_3_mac)` during pairing.
