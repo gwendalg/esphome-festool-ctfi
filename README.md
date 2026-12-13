@@ -72,6 +72,10 @@ Tested with a Festool dust extractor equipped with the **CT-F I/M Bluetooth Rece
    > **Note:** The first build takes slightly longer because `CONFIG_BT_GATTC_CACHE_NVS_FLASH: "y"` builds Bluedroid with NVS GATT caching enabled.
 5. **Add the device in Home Assistant** (*Settings → Devices & Services → ESPHome*).
 
+Example of the ESP32-C5 device page in Home Assistant (with **Controls**, **Configuration**, and **Activity**):
+
+![ESPHome Festool CT-F I device page in Home Assistant](docs/home-assistant-device-info.png)
+
 ### 2. Pair with Your Dust Extractor (One-Click Auto-Discovery)
 
 No phone app or manual MAC lookup is needed:
