@@ -151,18 +151,11 @@ The Festool `CT-F I` ↔ `CT-F I/M` BLE control protocol separates **GAP** (conn
 
 ---
 
-## 3D-Printable Enclosure (`ESP32-C5-Case`)
+## 3D-Printable Enclosure
 
-A custom, two-piece threaded cylindrical enclosure (`29.0 mm` OD × `36.0 mm` tall) designed for the **`ESP32-C5_MINI_V1.0`** board (`18.0 × 28.0 × 1.6 mm` PCB) with a centered bottom USB-C cutout (`12.5 × 7.0 mm`).
+A custom, two-piece threaded cylindrical enclosure (`29.0 mm` OD × `36.0 mm` tall) designed for the **`ESP32-C5_MINI_V1.0`** board (`18.0 × 28.0 × 1.6 mm` PCB) with a centered bottom USB-C cutout (`12.5 × 7.0 mm`) is available on Printables:
 
-### Enclosure Files
-
-| File | Description |
-| :--- | :--- |
-| [`case/Bottom_Cap.3mf`](case/Bottom_Cap.3mf) | Threaded base with centered USB-C cutout and integrated drop-in vertical C-channel PCB guide rails. |
-| [`case/Main_Body.3mf`](case/Main_Body.3mf) | Threaded cylindrical upper shell with solid top roof. |
-| [`case/ESP32-C5-Case.3mf`](case/ESP32-C5-Case.3mf) | Combined multi-part `.3mf` plate containing both `Bottom_Cap` and `Main_Body`. |
-| [`case/ESP32-C5-Case.f3d`](case/ESP32-C5-Case.f3d) | Parametric Fusion 360 source file. |
+- **[ESP32-C5 Mini Cylindrical Threaded Case (Printables)](https://www.printables.com/model/1955044-esp32-c5-mini-cylindrical-threaded-case)**
 
 ### Design & Printing Recommendations
 
