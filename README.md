@@ -153,16 +153,9 @@ The Festool `CT-F I` ↔ `CT-F I/M` BLE control protocol separates **GAP** (conn
 
 ## 3D-Printable Enclosure
 
-A custom, two-piece threaded cylindrical enclosure (`29.0 mm` OD × `36.0 mm` tall) designed for the **`ESP32-C5_MINI_V1.0`** board (`18.0 × 28.0 × 1.6 mm` PCB) with a centered bottom USB-C cutout (`12.5 × 7.0 mm`) is available on Printables:
+A custom, two-piece threaded cylindrical enclosure designed for the **`ESP32-C5_MINI_V1.0`** board is available on Printables: **[ESP32-C5 Mini Cylindrical Threaded Case](https://www.printables.com/model/1955044-esp32-c5-mini-cylindrical-threaded-case)**.
 
-- **[ESP32-C5 Mini Cylindrical Threaded Case (Printables)](https://www.printables.com/model/1955044-esp32-c5-mini-cylindrical-threaded-case)**
-
-### Design & Printing Recommendations
-
-- **Threaded Assembly:** Modeled `M25×2` thread (`0.15 mm` FDM flank clearance per side / `0.30 mm` total) connecting `Main_Body` onto `Bottom_Cap`, with drop-in vertical C-channel PCB rails built into `Bottom_Cap`.
-- **Support-Free & Layer Height:** 100% support-free; **`0.16 mm` layer height** recommended for clean `M25×2` threads.
-- **Orientation:** Print **`Bottom_Cap`** flat on its base and **`Main_Body`** upside-down on its solid top roof.
-- **Material (RF Transparency):** Use standard non-metallic **PETG** (or **PLA**) — avoid carbon-fiber or metallic-filled filaments so 2.4 GHz / 5 GHz Wi-Fi and BLE pass through cleanly.
+[![ESP32-C5 Mini Cylindrical Threaded Case](https://media.printables.com/media/prints/c66ca73e-550b-4aa4-92dd-c3e4537f08c3/images/14845516_23216383-1d7b-4bbf-ab64-62e629c188c8_280d2caf-e42a-4a91-bf93-7609da5a64d6/thumbs/cover/320x240/png/esp32-c5-case_xray_iso.webp)](https://www.printables.com/model/1955044-esp32-c5-mini-cylindrical-threaded-case)
 
 ---
 
