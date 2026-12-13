@@ -4,6 +4,24 @@ Emulate a **Festool CT-F I Bluetooth remote control** (model [`#578499`](https:/
 
 Tested with a Festool dust extractor equipped with the **CT-F I/M Bluetooth Receiver Module** (model [`#578968`](https://www.festool.com/accessory/dust-extraction/additions-to-the-system/modules/578968---bt-ct-26-48-i)).
 
+## Contents
+
+| Section | Description |
+| :--- | :--- |
+| [Features](#features) | Key capabilities of the ESP32-C5 BLE emulator |
+| [Repository Contents](#repository-contents) | Single- and dual-extractor YAML configs and templates |
+| [Requirements](#requirements) | Hardware and software prerequisites |
+| [1. Prepare & Flash the ESP32-C5](#1-prepare--flash-the-esp32-c5) | Initial build, secrets setup, and USB/OTA flashing |
+| [2. Pair with Your Dust Extractor](#2-pair-with-your-dust-extractor-one-click-auto-discovery) | One-click BLE auto-discovery pairing and multi-extractor setup |
+| [3. Daily Use & Automations](#3-daily-use--automations) | Toggling extractors from Home Assistant and expanding to 3+ units |
+| [Detecting ON/OFF State (Power Monitoring)](#detecting-onoff-state-power-monitoring) | BLE stateless-toggle limitation and true ON/OFF control via smart plug |
+| [Protocol Technical Notes](#protocol-technical-notes) | GAP vs. GATT role split, timing diagrams, and BLE identifiers |
+| [Troubleshooting](#troubleshooting) | Common pairing and connection issues |
+| [3D-Printable Enclosure](#3d-printable-enclosure) | Link to the custom `ESP32-C5` cylindrical case on Printables |
+| [Disclaimer](#disclaimer) | Project notice and safety reminder |
+
+---
+
 ## Features
 
 - **Pure BLE Emulation:** Speaks the native Festool `0xFE3A` Bluetooth Low Energy protocol directly to the extractor's Bluetooth receiver.
@@ -104,6 +122,54 @@ In [`festool-ctfi-dual.yaml`](festool-ctfi-dual.yaml):
 1. Duplicate one `text:` entity (`Extractor 3 MAC` with `id: extractor_3_mac`).
 2. Add an `else if (slot == 3)` branch in `run_extractor_action` to auto-fill `id(extractor_3_mac)` during pairing.
 3. Duplicate the three `button:` entities (`Toggle`, `Pair`, and `Clear Bond & Cache`) pointing at `id(extractor_3_mac).state` with `slot: 3`.
+
+---
+
+## Detecting ON/OFF State (Power Monitoring)
+
+### BLE Protocol Limitation
+The ESP32-C5 **cannot determine whether the dust extractor is currently ON or OFF over BLE alone**:
+- **Silent outside pairing:** During normal operation (`AUTO` standby or running), the `CT-FM I` receiver does not broadcast BLE advertisements — it only listens as a GAP Central scanner.
+- **Stateless `MAN` toggle:** Reading the `0xFE3A` control characteristics (`5f270001` / `5f270003`) returns `0 bytes`. Writing `0x03` is a blind toggle, identical to pressing the physical `MAN` button on a hose-mounted `CT-F I` remote.
+- **External triggers:** Because the extractor can also be started by a corded tool plugged into its outlet, the front panel, or a physical `CT-F I` remote, tracking software button presses alone will drift out of sync.
+
+### True ON/OFF Control with a Power-Monitoring Smart Plug
+The simplest and most reliable way to track real-time running state (regardless of what started the vacuum) is to plug the dust extractor into a **heavy-duty power-monitoring smart plug** rated for **15 A / 16 A inductive motor loads** (such as a Shelly Plug, Athom ESPHome plug, or Zigbee energy-monitoring plug) and leave the plug switched **ON** at all times:
+
+1. **Detect running state:** Standby draw is typically `< 5 W`, while the running extractor draws several hundred watts (`> 100 W`).
+2. **Wrap the toggle in a Home Assistant Template Switch:** Combine the plug's wattage sensor with your ESP32-C5's **`Toggle Vacuum (MAN)`** button so `turn_on` only toggles when currently off, and `turn_off` only toggles when currently on.
+
+Example `configuration.yaml` snippet for Home Assistant:
+
+```yaml
+template:
+  - binary_sensor:
+      - name: "Festool Extractor Running"
+        unique_id: festool_extractor_running
+        device_class: running
+        state: "{{ states('sensor.dust_extractor_power') | float(0) > 100 }}"
+
+  - switch:
+      - name: "Festool Dust Extractor"
+        unique_id: festool_dust_extractor_switch
+        state: "{{ is_state('binary_sensor.festool_extractor_running', 'on') }}"
+        turn_on:
+          - condition: state
+            entity_id: binary_sensor.festool_extractor_running
+            state: "off"
+          - action: button.press
+            target:
+              entity_id: button.festool_ctf_remote_toggle_vacuum_man
+        turn_off:
+          - condition: state
+            entity_id: binary_sensor.festool_extractor_running
+            state: "on"
+          - action: button.press
+            target:
+              entity_id: button.festool_ctf_remote_toggle_vacuum_man
+```
+
+> **Tip:** Replace `sensor.dust_extractor_power` and `button.festool_ctf_remote_toggle_vacuum_man` with your actual Home Assistant entity IDs. Always ensure your smart plug is rated for the full amperage of your dust extractor (plus any corded tool plugged into the extractor's outlet).
 
 ---
 
